@@ -163,6 +163,8 @@ export class OfficeScene extends Phaser.Scene {
     if (state === this.currentState && !detail) return
     this.currentState = state
 
+    if (!this.starSprite || !this.tweens) return
+
     // 区域映射
     const areas: Record<string, { x: number; y: number }> = {
       breakroom: { x: 200, y: 380 },
