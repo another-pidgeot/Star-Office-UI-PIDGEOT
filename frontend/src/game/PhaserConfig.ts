@@ -8,11 +8,11 @@ export const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
   width: GAME_WIDTH,
   height: GAME_HEIGHT,
-  parent: undefined, // 用 ref 挂载，不依赖 DOM id
+  parent: undefined,
   pixelArt: true,
   physics: {
     default: 'arcade',
-    arcade: { gravity: { y: 0 }, debug: false },
+    arcade: { gravity: { x: 0, y: 0 }, debug: false },
   },
   scene: OfficeScene,
   scale: {

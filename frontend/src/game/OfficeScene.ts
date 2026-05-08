@@ -38,7 +38,7 @@ export class OfficeScene extends Phaser.Scene {
     const ext = this.supportsWebP ? '.webp' : '.png'
 
     // 背景
-    this.load.image('office_bg', `/static/office_bg_small${ext}?v={{VERSION_TIMESTAMP}}`)
+    this.load.image('office_bg', `/static/office_bg_small${ext}?v=${Date.now()}`)
 
     // 主角待机 / 研究中
     this.load.spritesheet('star_idle', `/static/star-idle-spritesheet${getExt('star-idle-spritesheet.png', 'png')}`, {
@@ -180,8 +180,17 @@ export class OfficeScene extends Phaser.Scene {
       ease: 'Sine.easeInOut',
     })
 
-    // 切换动画
-    this.starSprite.play(`${state}_idle`, true)
+    // 动画 key 映射（state → spritesheet key）
+    const animKeyMap: Record<string, string> = {
+      idle: 'star_idle',
+      writing: 'star_working',
+      researching: 'star_researching',
+      executing: 'star_working',
+      syncing: 'sync_anim',
+      error: 'error_bug',
+    }
+    const animKey = animKeyMap[state] ?? 'star_idle'
+    this.starSprite.play(animKey, true)
   }
 
   update() {

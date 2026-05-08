@@ -5,14 +5,15 @@ import path from 'path'
 export default defineConfig({
   plugins: [react()],
   server: {
-    port: 19000,
+    host: '0.0.0.0',
+    port: 19002,
     proxy: {
       '/api': {
         target: 'http://127.0.0.1:19001',
         changeOrigin: true,
       },
       '/ws': {
-        target: 'ws://127.0.0.0.1:19001',
+        target: 'ws://127.0.0.1:19001',
         ws: true,
       },
     },
