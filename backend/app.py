@@ -1289,12 +1289,26 @@ def get_yesterday_memo():
 
 @app.route("/set_state", methods=["POST"])
 def set_state_endpoint():
-    """Set state via POST (for UI control panel)"""
+    """Set state via POST (for UI control panel).
+    
+    On state change, saves the previous state+detail to last_completed.
+    """
     try:
         data = request.get_json()
         if not isinstance(data, dict):
             return jsonify({"status": "error", "msg": "invalid json"}), 400
         state = load_state()
+
+        # Save current task as last_completed before updating
+        old_state = state.get("state", "idle")
+        old_detail = state.get("detail", "")
+        if old_state not in ("idle", "") and old_detail:
+            state["last_completed"] = {
+                "state": old_state,
+                "detail": old_detail,
+                "completed_at": state.get("updated_at", datetime.now().isoformat())
+            }
+
         if "state" in data:
             s = data["state"]
             if s in VALID_AGENT_STATES:
@@ -1306,6 +1320,20 @@ def set_state_endpoint():
         return jsonify({"status": "ok"})
     except Exception as e:
         return jsonify({"status": "error", "msg": str(e)}), 500
+
+
+@app.route("/soul", methods=["GET"])
+def get_soul():
+    """Serve SOUL.md content from the workspace root."""
+    soul_path = os.path.join(WORKSPACE_DIR, "SOUL.md")
+    if not os.path.exists(soul_path):
+        return jsonify({"ok": False, "msg": "SOUL.md not found"}), 404
+    try:
+        with open(soul_path, "r", encoding="utf-8") as f:
+            content = f.read()
+        return jsonify({"ok": True, "content": content})
+    except Exception as e:
+        return jsonify({"ok": False, "msg": str(e)}), 500
 
 
 @app.route("/assets/template.zip", methods=["GET"])
