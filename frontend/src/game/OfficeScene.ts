@@ -1,13 +1,13 @@
 import Phaser from 'phaser'
 import { GAME_WIDTH, GAME_HEIGHT } from './PhaserConfig'
 
-// WebP 检测（与 game.js 一致）
+// WebP 检测（使用有效的小型 base64 WebP 图片）
 function checkWebPSupport(): Promise<boolean> {
   return new Promise((resolve) => {
     const img = new Image()
     img.onload = () => { resolve(true) }
     img.onerror = () => { resolve(false) }
-    img.src = 'data:image/webp;base64,UklGRiAAAABXRUJQVlA4WAoAAAAQAAAAAAAAJdJcJcAAA'
+    img.src = 'data:image/webp;base64,UklGRlYAAABXRUJQVlA4WAoAAAAQAAAAAAAAJQPucLD+AAFBAEGAgAAAAD+/Of///8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
   })
 }
 
@@ -150,7 +150,9 @@ export class OfficeScene extends Phaser.Scene {
     fetch('/api/status')
       .then((r) => r.json())
       .then((data) => {
-        this.applyState(data.state || 'idle', data.detail || '')
+        if (this.starSprite && this.tweens) {
+          this.applyState(data.state || 'idle', data.detail || '')
+        }
       })
       .catch(() => {})
   }
