@@ -17,6 +17,10 @@ export default defineConfig({
         target: 'ws://127.0.0.1:19001',
         ws: true,
       },
+      '/static': {
+        target: 'http://127.0.0.1:19001',
+        changeOrigin: true,
+      },
     },
   },
   resolve: {
