@@ -704,17 +704,22 @@ function fetchStatus() {
   fetch('/status')
     .then(response => response.json())
     .then(data => {
-      const nextState = normalizeState(data.state);
-      const stateInfo = STATES[nextState] || STATES.idle;
-      const changed = (pendingDesiredState === null) && (nextState !== currentState);
-      const nextLine = '[' + stateInfo.name + '] ' + (data.detail || '...');
-      if (changed) {
-        typewriterTarget = nextLine;
-        typewriterText = '';
-        typewriterIndex = 0;
-
-        pendingDesiredState = null;
-        currentState = nextState;
+      if (data && typeof data === 'object' && data.state !== undefined) {
+        const nextState = normalizeState(data.state);
+        const stateInfo = STATES[nextState] || STATES.idle;
+        const changed = (pendingDesiredState === null) && (nextState !== currentState);
+        const nextLine = '[' + stateInfo.name + '] ' + (data.detail || '...');
+        if (changed) {
+          typewriterTarget = nextLine;
+          typewriterText = '';
+          typewriterIndex = 0;
+          pendingDesiredState = null;
+          currentState = nextState;
+        }
+        // Push to React store
+        pushToReact({ state: nextState, detail: data.detail || '' }, null);
+      }
+    })
 
         if (nextState === 'idle') {
           if (game.textures.exists('sofa_busy')) {
@@ -916,8 +921,6 @@ function fetchAgents() {
     .then(response => response.json())
     .then(data => {
       if (!Array.isArray(data)) return;
-      // 重置位置计数器
-      // 按区域分配不同位置索引，避免重叠
       const areaSlots = { breakroom: 0, writing: 0, error: 0 };
       for (let agent of data) {
         const area = agent.area || 'breakroom';
@@ -925,6 +928,8 @@ function fetchAgents() {
         areaSlots[area] = (areaSlots[area] || 0) + 1;
         renderAgent(agent);
       }
+      // Push agents to React store
+      pushToReact(null, data);
       // 移除不再存在的 agent
       const currentIds = new Set(data.map(a => a.agentId));
       for (let id in agents) {
@@ -940,6 +945,9 @@ function fetchAgents() {
       console.error('拉取 agents 失败:', error);
     });
 }
+
+// 启动游戏
+initGame();
 
 function getAreaPosition(area, slotIndex) {
   const positions = AREA_POSITIONS[area] || AREA_POSITIONS.breakroom;
@@ -1030,5 +1038,10 @@ function renderAgent(agent) {
   }
 }
 
-// 启动游戏
-initGame();
+// Bridge: push server state to React store every time we fetch
+function pushToReact(statusData, agentsData) {
+  if (typeof window !== 'undefined' && window.ReactBridge) {
+    window.ReactBridge.status = statusData;
+    window.ReactBridge.agents = agentsData;
+  }
+}

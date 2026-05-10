@@ -45,29 +45,49 @@ interface OfficeStore {
   normalizeState: (s: string) => string
 }
 
-export const useOfficeStore = create<OfficeStore>((set, get) => ({
-  status: { state: 'idle', detail: '' },
-  agents: [],
-  openAgentId: null,
-  currentState: 'idle',
-  pendingState: null,
+export const useOfficeStore = create<OfficeStore>((set, get) => {
+  // === Bridge: talk to vanilla game.js ===
+  // game.js pushes data into window.ReactBridge; React polls here
+  let cachedStatus = ''
+  let cachedAgents = ''
 
-  setStatus: (s) => set({ status: s }),
-  setAgents: (agents) => set({ agents }),
-  openAgentPopup: (id) => set({ openAgentId: id }),
+  setInterval(() => {
+    const raw = (window as Window & { ReactBridge?: { status: GameStatus; agents: Agent[] } | null }).ReactBridge
+    if (!raw) return
+    const s = JSON.stringify(raw.status)
+    const a = JSON.stringify(raw.agents)
+    if (s !== cachedStatus || a !== cachedAgents) {
+      cachedStatus = s
+      cachedAgents = a
+      set({ status: raw.status, agents: raw.agents })
+    }
+    ;(window as Window & { ReactBridge?: unknown }).ReactBridge = null
+  }, 500)
 
-  setCurrentState: (s) => set({ currentState: s }),
-  setPendingState: (s) => set({ pendingState: s }),
+  return {
+    status: { state: 'idle', detail: '' },
+    agents: [],
+    openAgentId: null,
+    currentState: 'idle',
+    pendingState: null,
 
-  normalizeState: (s) => {
-    if (!s) return 'idle'
-    if (s === 'working') return 'writing'
-    if (s === 'run' || s === 'running') return 'executing'
-    if (s === 'sync') return 'syncing'
-    if (s === 'research') return 'researching'
-    return s
-  },
-}))
+    setStatus: (s) => set({ status: s }),
+    setAgents: (agents) => set({ agents }),
+    openAgentPopup: (id) => set({ openAgentId: id }),
+
+    setCurrentState: (s) => set({ currentState: s }),
+    setPendingState: (s) => set({ pendingState: s }),
+
+    normalizeState: (s) => {
+      if (!s) return 'idle'
+      if (s === 'working') return 'writing'
+      if (s === 'run' || s === 'running') return 'executing'
+      if (s === 'sync') return 'syncing'
+      if (s === 'research') return 'researching'
+      return s
+    },
+  }
+})
 
 // === Utility helpers (pure, no side effects) ===
 
