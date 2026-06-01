@@ -2127,5 +2127,7 @@ if __name__ == "__main__":
             print("Security hardening: OK")
     print("=" * 50)
 
-    app.run(host="0.0.0.0", port=backend_port, debug=False)
+    import waitress
+    print(f"Starting with waitress (production WSGI server)...")
+    waitress.serve(app, host="0.0.0.0", port=backend_port, threads=4)
 

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Star 的像素办公室</title>
+  <script type="module" crossorigin src="/assets/index-BDc9M4ew.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-jgrUJqa9.css">
+</head>
+<body>
+  <!-- React mounts here — renders UI shell (status bar, side panel, memo) -->
+  <div id="root"></div>
+
+  <!-- Phaser game container — game.js mounts canvas here -->
+  <div id="game-container"></div>
+
+  <!-- Phaser library (required for game.js) -->
+  <script src="/static/vendor/phaser-3.80.1.min.js"></script>
+  <!-- Original game logic: vanilla JS, manipulates DOM directly -->
+  <!-- LAYOUT must be loaded before game.js (dependency) -->
+  <!-- Flask serves these from /static/ or directly from frontend/ -->
+  <script src="/static/layout.js?v={{VERSION_TIMESTAMP}}"></script>
+  <script src="/static/game.js?v={{VERSION_TIMESTAMP}}"></script>
+
+  <!-- React entry -->
+</body>
+</html>

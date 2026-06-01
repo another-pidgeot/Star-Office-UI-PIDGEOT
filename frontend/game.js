@@ -299,8 +299,8 @@ function preload() {
   });
 
   this.load.image('office_bg', '/static/office_bg_small' + (supportsWebP ? '.webp' : '.png') + '?v={{VERSION_TIMESTAMP}}');
-  this.load.spritesheet('star_idle', '/static/star-idle-spritesheet' + getExt('star-idle-spritesheet.png'), { frameWidth: 128, frameHeight: 128 });
-  this.load.spritesheet('star_researching', '/static/star-researching-spritesheet' + getExt('star-researching-spritesheet.png'), { frameWidth: 128, frameHeight: 105 });
+  this.load.spritesheet('star_idle', '/static/star-idle-spritesheet' + getExt('star-idle-spritesheet.png'), { frameWidth: 200, frameHeight: 200 });
+  this.load.spritesheet('star_researching', '/static/star-researching-spritesheet' + getExt('star-researching-spritesheet.png'), { frameWidth: 230, frameHeight: 144 });
 
   this.load.image('sofa_idle', '/static/sofa-idle' + getExt('sofa-idle.png'));
   this.load.spritesheet('sofa_busy', '/static/sofa-busy-spritesheet' + getExt('sofa-busy-spritesheet.png'), { frameWidth: 256, frameHeight: 256 });
@@ -310,15 +310,14 @@ function preload() {
   this.load.spritesheet('coffee_machine', '/static/coffee-machine-spritesheet' + getExt('coffee-machine-spritesheet.png'), { frameWidth: 230, frameHeight: 230 });
   this.load.spritesheet('serverroom', '/static/serverroom-spritesheet' + getExt('serverroom-spritesheet.png'), { frameWidth: 180, frameHeight: 251 });
 
-  this.load.spritesheet('error_bug', '/static/error-bug-spritesheet-grid' + (supportsWebP ? '.webp' : '.png'), { frameWidth: 180, frameHeight: 180 });
+  this.load.spritesheet('error_bug', '/static/error-bug-spritesheet-grid' + (supportsWebP ? '.webp' : '.png'), { frameWidth: 230, frameHeight: 144 });
   this.load.spritesheet('cats', '/static/cats-spritesheet' + (supportsWebP ? '.webp' : '.png'), { frameWidth: 160, frameHeight: 160 });
-  this.load.image('desk', '/static/desk' + getExt('desk.png'));
+  this.load.image('desk_v2', '/static/desk-v2' + getExt('desk.png'));
   this.load.spritesheet('star_working', '/static/star-working-spritesheet-grid' + (supportsWebP ? '.webp' : '.png'), { frameWidth: 230, frameHeight: 144 });
   this.load.spritesheet('sync_anim', '/static/sync-animation-spritesheet-grid' + (supportsWebP ? '.webp' : '.png'), { frameWidth: 256, frameHeight: 256 });
   this.load.image('memo_bg', '/static/memo-bg' + (supportsWebP ? '.webp' : '.png'));
 
-  // 新办公桌：强制 PNG（透明）
-  this.load.image('desk_v2', '/static/desk-v2.png');
+
   this.load.spritesheet('flowers', '/static/flowers-spritesheet' + (supportsWebP ? '.webp' : '.png'), { frameWidth: 65, frameHeight: 65 });
 }
 
@@ -336,7 +335,7 @@ function create() {
 
   this.anims.create({
     key: 'sofa_busy',
-    frames: this.anims.generateFrameNumbers('sofa_busy', { start: 0, end: 47 }),
+    frames: this.anims.generateFrameNumbers('sofa_busy', { start: 0, end: 0 }),
     frameRate: 12,
     repeat: -1
   });
@@ -345,13 +344,13 @@ function create() {
 
   this.anims.create({
     key: 'star_idle',
-    frames: this.anims.generateFrameNumbers('star_idle', { start: 0, end: 29 }),
+    frames: this.anims.generateFrameNumbers('star_idle', { start: 0, end: 69 }),
     frameRate: 12,
     repeat: -1
   });
   this.anims.create({
     key: 'star_researching',
-    frames: this.anims.generateFrameNumbers('star_researching', { start: 0, end: 95 }),
+    frames: this.anims.generateFrameNumbers('star_researching', { start: 0, end: 79 }),
     frameRate: 12,
     repeat: -1
   });
@@ -488,13 +487,13 @@ function create() {
   // === Star 在桌前工作（来自 LAYOUT）===
   this.anims.create({
     key: 'star_working',
-    frames: this.anims.generateFrameNumbers('star_working', { start: 0, end: 191 }),
+    frames: this.anims.generateFrameNumbers('star_working', { start: 0, end: 99 }),
     frameRate: 12,
     repeat: -1
   });
   this.anims.create({
     key: 'error_bug',
-    frames: this.anims.generateFrameNumbers('error_bug', { start: 0, end: 95 }),
+    frames: this.anims.generateFrameNumbers('error_bug', { start: 0, end: 90 }),
     frameRate: 12,
     repeat: -1
   });
@@ -527,7 +526,7 @@ function create() {
   // === 同步动画（来自 LAYOUT）===
   this.anims.create({
     key: 'sync_anim',
-    frames: this.anims.generateFrameNumbers('sync_anim', { start: 1, end: 52 }),
+    frames: this.anims.generateFrameNumbers('sync_anim', { start: 0, end: 48 }),
     frameRate: 12,
     repeat: -1
   });
@@ -718,16 +717,14 @@ function fetchStatus() {
         }
         // Push to React store
         pushToReact({ state: nextState, detail: data.detail || '' }, null);
-      }
-    })
 
         if (nextState === 'idle') {
           if (game.textures.exists('sofa_busy')) {
             sofa.setTexture('sofa_busy');
             sofa.anims.play('sofa_busy', true);
           }
-          star.setVisible(false);
-          star.anims.stop();
+          star.setVisible(true);
+          star.anims.play('star_idle', true);
           if (window.starWorking) {
             window.starWorking.setVisible(false);
             window.starWorking.anims.stop();
@@ -735,8 +732,8 @@ function fetchStatus() {
         } else if (nextState === 'error') {
           sofa.anims.stop();
           sofa.setTexture('sofa_idle');
-          star.setVisible(false);
-          star.anims.stop();
+          star.setVisible(true);
+          star.anims.play('star_idle', true);
           if (window.starWorking) {
             window.starWorking.setVisible(false);
             window.starWorking.anims.stop();
@@ -744,8 +741,8 @@ function fetchStatus() {
         } else if (nextState === 'syncing') {
           sofa.anims.stop();
           sofa.setTexture('sofa_idle');
-          star.setVisible(false);
-          star.anims.stop();
+          star.setVisible(true);
+          star.anims.play('star_researching', true);
           if (window.starWorking) {
             window.starWorking.setVisible(false);
             window.starWorking.anims.stop();
@@ -753,8 +750,8 @@ function fetchStatus() {
         } else {
           sofa.anims.stop();
           sofa.setTexture('sofa_idle');
-          star.setVisible(false);
-          star.anims.stop();
+          star.setVisible(true);
+          star.anims.play('star_working', true);
           if (window.starWorking) {
             window.starWorking.setVisible(true);
             window.starWorking.anims.play('star_working', true);
@@ -779,12 +776,6 @@ function fetchStatus() {
             if (syncAnimSprite.anims.isPlaying) syncAnimSprite.anims.stop();
             syncAnimSprite.setFrame(0);
           }
-        }
-      } else {
-        if (!typewriterTarget || typewriterTarget !== nextLine) {
-          typewriterTarget = nextLine;
-          typewriterText = '';
-          typewriterIndex = 0;
         }
       }
     })

@@ -10,9 +10,11 @@
   <!-- React mounts here — renders UI shell (status bar, side panel, memo) -->
   <div id="root"></div>
 
-  <!-- Phaser game container — game.js will find this and mount canvas here -->
-  <div id="game-container" style="display:none"></div>
+  <!-- Phaser game container — game.js mounts canvas here -->
+  <div id="game-container"></div>
 
+  <!-- Phaser library (required for game.js) -->
+  <script src="/static/vendor/phaser-3.80.1.min.js"></script>
   <!-- Original game logic: vanilla JS, manipulates DOM directly -->
   <!-- LAYOUT must be loaded before game.js (dependency) -->
   <!-- Flask serves these from /static/ or directly from frontend/ -->
